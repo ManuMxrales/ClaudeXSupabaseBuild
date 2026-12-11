@@ -1,4 +1,8 @@
-# Setup de Supabase + Claude (Josué)
+# Setup de Supabase + Claude
+
+> **Estado actual:** ya está configurado en el proyecto **Quadre** de Josué (ref `jvondnmirpzgkdqdhjzt`, us-east-2):
+> tablas creadas y `scan-ticket` publicada. Para trabajar solo necesitas el `.env` (paso 7).
+> Los pasos de abajo sirven si hay que rehacerlo en otro proyecto.
 
 Tiempo estimado: 10 min. Necesitas tener el Supabase CLI con sesión iniciada (`supabase login`).
 
