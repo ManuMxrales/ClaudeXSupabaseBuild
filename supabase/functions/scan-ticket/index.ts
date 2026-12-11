@@ -3,8 +3,11 @@
 import Anthropic from "npm:@anthropic-ai/sdk@^1.20.0";
 
 // API key desde los secrets de Supabase (acepta también el nombre con typo que quedó guardado).
+// Las llaves de usuario (sk-ant-usr-...) necesitan además el ID del workspace.
+const workspaceId = Deno.env.get("ANTHROPIC_WORKSPACE_ID");
 const client = new Anthropic({
   apiKey: Deno.env.get("ANTHROPIC_API_KEY") ?? Deno.env.get("ANTRHOPIC_API_KEY"),
+  defaultHeaders: workspaceId ? { "anthropic-workspace-id": workspaceId } : undefined,
 });
 
 const corsHeaders = {

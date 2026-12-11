@@ -58,8 +58,8 @@ export default function Home() {
     }
   }
 
-  // fallback: solo para el ticket de ejemplo, si Claude no responde (la mesa muestra un aviso).
-  async function handleFile(file: Blob | undefined, fallback?: ScanResult) {
+  // Modo demo: si Claude no responde, se usa el ticket de ejemplo ya leído (la mesa muestra un aviso).
+  async function handleFile(file: Blob | undefined, fallback: ScanResult = EXAMPLE_FALLBACK) {
     if (cameraRef.current) cameraRef.current.value = ''
     if (galleryRef.current) galleryRef.current.value = ''
     if (!file) return
