@@ -1,0 +1,96 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Móvil · Inicio",
+      "is_interactive": true,
+      "radius": 28
+    },
+    {
+      "file": "NuevoGasto.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Móvil · Nuevo gasto",
+      "is_interactive": true,
+      "radius": 28
+    },
+    {
+      "file": "Amigos.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Móvil · Amigos",
+      "is_interactive": true,
+      "radius": 28
+    },
+    {
+      "file": "GastoRecibido.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Móvil · Gasto recibido",
+      "is_interactive": true,
+      "radius": 28
+    },
+    {
+      "file": "PagoHecho.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Móvil · Pago marcado",
+      "is_interactive": true,
+      "radius": 28
+    },
+    {
+      "file": "Desktop.dc.html",
+      "x": 0,
+      "y": 1264,
+      "w": 1440,
+      "h": 900,
+      "title": "Desktop · Inicio + nuevo gasto",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "titleMobile",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 2270,
+      "text": "Mitad · móvil (PWA)",
+      "kind": "title1"
+    },
+    {
+      "id": "titleDesktop",
+      "x": 0,
+      "y": 964,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Mitad · desktop",
+      "kind": "title1"
+    },
+    {
+      "id": "mvp",
+      "x": 2350,
+      "y": 0,
+      "w": 440,
+      "text": "Supuestos del MVP (sin auth)\n\n• Identidad: nombre + id anónimo guardado en el dispositivo.\n• Amigos se agregan con tu enlace o QR; agregar por nombre crea un contacto local hasta que se una.\n• Un gasto se divide en partes iguales entre tú y los amigos elegidos; a cada uno le llega como \"por pagar\".\n• Pagar = transferir fuera de la app y marcarlo como pagado; quien cobró lo confirma.\n• \"Mitad\" es un nombre provisional.",
+      "size": 24,
+      "fill": "blue"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
