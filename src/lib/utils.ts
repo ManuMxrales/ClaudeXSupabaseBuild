@@ -26,7 +26,7 @@ export function formatMoney(amount: number, currency = 'MXN'): string {
 }
 
 /** Reduce la foto (menos tokens y subida más rápida) y la devuelve como JPEG en base64. */
-export async function fileToJpegBase64(file: File, maxSide = 1568): Promise<string> {
+export async function fileToJpegBase64(file: Blob, maxSide = 1568): Promise<string> {
   const bitmap = await createImageBitmap(file)
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
