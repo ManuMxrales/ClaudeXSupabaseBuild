@@ -114,8 +114,11 @@ export default function Home() {
           <Logo className="size-20 drop-shadow-lg" />
           <div>
             <h1 className="text-4xl font-bold tracking-tight text-slate-900">Cuadre</h1>
+            <p className="mt-3 text-2xl font-bold text-balance text-slate-900">
+              Se acabó el <span className="text-indigo-600">“yo nomás tomé agua”</span>.
+            </p>
             <p className="mt-2 text-balance text-slate-600">
-              Escanea el ticket, comparte el QR y que cada quien marque lo suyo. Todo en vivo.
+              Escanea el ticket, comparte el QR y que cada quien marque lo suyo. Las cuentas cuadran en vivo.
             </p>
           </div>
         </div>
@@ -160,8 +163,30 @@ export default function Home() {
           />
           <button className="rounded-xl bg-slate-900 px-5 font-medium text-white">Entrar</button>
         </form>
+        <section className="rounded-3xl bg-white p-5 shadow-sm">
+          <h2 className="text-lg font-bold text-slate-900">¿Cómo funciona?</h2>
+          <ol className="mt-3 space-y-3 text-sm text-slate-700">
+            <li className="flex gap-3">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">1</span>
+              <span><b>Le tomas foto al ticket.</b> Claude (la IA de Anthropic) lo lee y saca cada producto con su precio, aunque tenga rayones o promos.</span>
+            </li>
+            <li className="flex gap-3">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">2</span>
+              <span><b>Compartes el QR con la mesa.</b> Tus amigos entran desde su celular, sin descargar nada ni crear cuenta.</span>
+            </li>
+            <li className="flex gap-3">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">3</span>
+              <span><b>Cada quien toca lo que consumió.</b> Gracias a Supabase Realtime todos ven en vivo cuánto paga cada uno, con todo y propina.</span>
+            </li>
+          </ol>
+          <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+            <span className="rounded-full bg-orange-100 px-3 py-1 text-orange-800">Claude · Anthropic</span>
+            <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">Supabase Realtime + Postgres</span>
+            <span className="rounded-full bg-sky-100 px-3 py-1 text-sky-800">PWA instalable</span>
+          </div>
+        </section>
       </main>
-      <footer className="pb-6 text-center text-xs text-slate-400">Hecho con Claude + Supabase</footer>
+      <footer className="pb-6 text-center text-xs text-slate-400">Hecho en el Builder Day con Claude + Supabase</footer>
     </div>
   )
 }
