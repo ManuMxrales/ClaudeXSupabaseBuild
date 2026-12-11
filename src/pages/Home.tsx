@@ -1,5 +1,6 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { CameraModal } from '../components/CameraModal'
 import { Logo, Spinner } from '../components/ui'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import type { ScanResult } from '../lib/types'
@@ -12,6 +13,25 @@ export default function Home() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [joinCode, setJoinCode] = useState('')
+  const [showCamera, setShowCamera] = useState(false)
+  // En celular usamos la cámara nativa (<input capture>); en compu, la webcam dentro de la app.
+  const isTouch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+
+  // En compu también se puede pegar (⌘V / Ctrl+V) una imagen del ticket.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const img = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'))
+      if (img) handleFile(img)
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  })
+
+  function onDrop(e: DragEvent) {
+    e.preventDefault()
+    const img = Array.from(e.dataTransfer.files).find((f) => f.type.startsWith('image/'))
+    if (img) handleFile(img)
+  }
 
   async function tryExample() {
     try {
@@ -75,7 +95,20 @@ export default function Home() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-gradient-to-b from-indigo-50 to-slate-50">
+    <div
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={onDrop}
+      className="flex min-h-dvh flex-col bg-gradient-to-b from-indigo-50 to-slate-50"
+    >
+      {showCamera && (
+        <CameraModal
+          onClose={() => setShowCamera(false)}
+          onCapture={(photo) => {
+            setShowCamera(false)
+            handleFile(photo)
+          }}
+        />
+      )}
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-6 py-10">
         <div className="flex flex-col items-center gap-4 text-center">
           <Logo className="size-20 drop-shadow-lg" />
@@ -95,7 +128,7 @@ export default function Home() {
 
         <div className="flex flex-col gap-3">
           <button
-            onClick={() => cameraRef.current?.click()}
+            onClick={() => (isTouch ? cameraRef.current?.click() : setShowCamera(true))}
             className="rounded-2xl bg-indigo-600 px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-indigo-600/30 active:scale-[0.98]"
           >
             📸 Escanear ticket
@@ -104,8 +137,11 @@ export default function Home() {
             onClick={() => galleryRef.current?.click()}
             className="rounded-2xl border border-slate-200 bg-white px-6 py-3 font-medium text-slate-700 active:scale-[0.98]"
           >
-            Elegir foto de la galería
+            {isTouch ? 'Elegir foto de la galería' : 'Subir imagen del ticket'}
           </button>
+          {!isTouch && (
+            <p className="text-center text-xs text-slate-400">También puedes arrastrar o pegar (⌘V) una imagen aquí</p>
+          )}
           <button onClick={tryExample} className="text-sm font-medium text-indigo-600 underline-offset-4 hover:underline">
             ¿Sin ticket a la mano? Prueba con uno de ejemplo
           </button>
