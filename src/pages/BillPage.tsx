@@ -1,6 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useMemo, useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { Avatar, Centered, Logo, Spinner } from '../components/ui'
 import { useBill } from '../hooks/useBill'
 import { getLastName, getMe, saveMe, type Me } from '../lib/identity'
@@ -15,6 +15,7 @@ export default function BillPage() {
   const [me, setMe] = useState<Me | null>(() => getMe(code))
   const { status, bill, items, participants, claims, onlineIds, toggleClaim, setTip, join } = useBill(code, me?.id ?? null)
   const [showShare, setShowShare] = useState(false)
+  const demoFallback = Boolean((useLocation().state as { demoFallback?: boolean } | null)?.demoFallback)
 
   const split = useMemo(
     () => (bill ? computeSplit(bill, items, participants, claims) : null),
@@ -72,6 +73,11 @@ export default function BillPage() {
       </header>
 
       <main className="mx-auto max-w-md space-y-6 px-4 py-5">
+        {demoFallback && (
+          <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+            Claude no respondió en este momento, así que se usó el ticket de ejemplo ya leído.
+          </p>
+        )}
         <section className="flex flex-wrap items-center gap-2">
           {participants.map((p) => (
             <span key={p.id} className="flex items-center gap-1.5 rounded-full bg-white py-1 pr-3 pl-1 text-sm shadow-sm">

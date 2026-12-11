@@ -2,7 +2,10 @@
 // Prompt portado de la función ocr-ticket de Debtio.
 import Anthropic from "npm:@anthropic-ai/sdk@^1.20.0";
 
-const client = new Anthropic(); // lee ANTHROPIC_API_KEY de los secrets de Supabase
+// API key desde los secrets de Supabase (acepta también el nombre con typo que quedó guardado).
+const client = new Anthropic({
+  apiKey: Deno.env.get("ANTHROPIC_API_KEY") ?? Deno.env.get("ANTRHOPIC_API_KEY"),
+});
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -123,7 +126,7 @@ Deno.serve(async (req) => {
     if (err instanceof Anthropic.RateLimitError) return json({ error: "Rate limited, try again" }, 429);
     if (err instanceof Anthropic.APIError) {
       console.error("Anthropic API error", err.status, err.message);
-      return json({ error: "Claude API error" }, 502);
+      return json({ error: "Claude API error", status: err.status, detail: err.message.slice(0, 300) }, 502);
     }
     console.error("scan-ticket error", err);
     return json({ error: "Internal error" }, 500);

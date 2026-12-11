@@ -6,6 +6,22 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import type { ScanResult } from '../lib/types'
 import { fileToJpegBase64, generateCode } from '../lib/utils'
 
+const EXAMPLE_FALLBACK: ScanResult = {
+  establishment: 'Taquería El Cuadrito',
+  currency: 'MXN',
+  tax: 0,
+  total: 1020,
+  items: [
+    { name: 'Tacos al pastor', quantity: 3, line_total: 285 },
+    { name: 'Gringa de pastor', quantity: 2, line_total: 190 },
+    { name: 'Quesadilla flor', quantity: 1, line_total: 65 },
+    { name: 'Guacamole c/totopos', quantity: 1, line_total: 120 },
+    { name: 'Agua de horchata', quantity: 4, line_total: 180 },
+    { name: 'Cerveza Victoria', quantity: 2, line_total: 110 },
+    { name: 'Flan napolitano', quantity: 1, line_total: 70 },
+  ],
+}
+
 export default function Home() {
   const navigate = useNavigate()
   const cameraRef = useRef<HTMLInputElement>(null)
@@ -36,13 +52,14 @@ export default function Home() {
   async function tryExample() {
     try {
       const res = await fetch('/ticket-ejemplo.jpg')
-      handleFile(await res.blob())
+      handleFile(await res.blob(), EXAMPLE_FALLBACK)
     } catch {
       setError('No se pudo cargar el ticket de ejemplo.')
     }
   }
 
-  async function handleFile(file: Blob | undefined) {
+  // fallback: solo para el ticket de ejemplo, si Claude no responde (la mesa muestra un aviso).
+  async function handleFile(file: Blob | undefined, fallback?: ScanResult) {
     if (cameraRef.current) cameraRef.current.value = ''
     if (galleryRef.current) galleryRef.current.value = ''
     if (!file) return
@@ -50,10 +67,12 @@ export default function Home() {
     setError(null)
     try {
       const image_base64 = await fileToJpegBase64(file)
-      const { data, error: fnError } = await supabase.functions.invoke<ScanResult>('scan-ticket', {
+      const { data: scanned, error: fnError } = await supabase.functions.invoke<ScanResult>('scan-ticket', {
         body: { image_base64 },
       })
-      if (fnError || !data) throw new Error('Claude no pudo leer el ticket. Intenta con otra foto.')
+      const usedFallback = (fnError || !scanned) && Boolean(fallback)
+      const data = usedFallback ? fallback! : scanned
+      if (!data) throw new Error('Claude no pudo leer el ticket. Intenta con otra foto.')
       if (data.items.length === 0) throw new Error('No encontramos productos en la foto.')
 
       const code = generateCode()
@@ -69,7 +88,7 @@ export default function Home() {
         .insert(data.items.map((it, position) => ({ ...it, bill_id: bill.id, position })))
       if (itemsError) throw new Error('No se pudieron guardar los productos.')
 
-      navigate(`/t/${code}`)
+      navigate(`/t/${code}`, { state: usedFallback ? { demoFallback: true } : undefined })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Algo salió mal.')
       setBusy(false)
