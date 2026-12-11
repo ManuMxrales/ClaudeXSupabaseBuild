@@ -1,4 +1,4 @@
--- Quadri MVP: una "mesa" (bill) con sus productos, quién está en la mesa y
+-- Cuadre MVP: una "mesa" (bill) con sus productos, quién está en la mesa y
 -- quién marcó qué. Todo se sincroniza en vivo con Supabase Realtime.
 
 create table public.bills (

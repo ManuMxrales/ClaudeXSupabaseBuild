@@ -1,0 +1,119 @@
+import { useRef, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router'
+import { Logo, Spinner } from '../components/ui'
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import type { ScanResult } from '../lib/types'
+import { fileToJpegBase64, generateCode } from '../lib/utils'
+
+export default function Home() {
+  const navigate = useNavigate()
+  const cameraRef = useRef<HTMLInputElement>(null)
+  const galleryRef = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [joinCode, setJoinCode] = useState('')
+
+  async function handleFile(file: File | undefined) {
+    if (cameraRef.current) cameraRef.current.value = ''
+    if (galleryRef.current) galleryRef.current.value = ''
+    if (!file) return
+    setBusy(true)
+    setError(null)
+    try {
+      const image_base64 = await fileToJpegBase64(file)
+      const { data, error: fnError } = await supabase.functions.invoke<ScanResult>('scan-ticket', {
+        body: { image_base64 },
+      })
+      if (fnError || !data) throw new Error('Claude no pudo leer el ticket. Intenta con otra foto.')
+      if (data.items.length === 0) throw new Error('No encontramos productos en la foto.')
+
+      const code = generateCode()
+      const { data: bill, error: billError } = await supabase
+        .from('bills')
+        .insert({ code, establishment: data.establishment, currency: data.currency, tax: data.tax, total: data.total })
+        .select('id')
+        .single()
+      if (billError || !bill) throw new Error('No se pudo crear la mesa.')
+
+      const { error: itemsError } = await supabase
+        .from('items')
+        .insert(data.items.map((it, position) => ({ ...it, bill_id: bill.id, position })))
+      if (itemsError) throw new Error('No se pudieron guardar los productos.')
+
+      navigate(`/t/${code}`)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Algo salió mal.')
+      setBusy(false)
+    }
+  }
+
+  function handleJoin(e: FormEvent) {
+    e.preventDefault()
+    const code = joinCode.trim().toUpperCase()
+    if (code) navigate(`/t/${code}`)
+  }
+
+  if (busy) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-slate-50 p-6 text-center">
+        <Spinner />
+        <div>
+          <p className="text-lg font-semibold text-slate-900">Claude está leyendo tu ticket…</p>
+          <p className="mt-1 text-sm text-slate-500">Esto tarda unos segundos</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-gradient-to-b from-indigo-50 to-slate-50">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-6 py-10">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <Logo className="size-20 drop-shadow-lg" />
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight text-slate-900">Cuadre</h1>
+            <p className="mt-2 text-balance text-slate-600">
+              Escanea el ticket, comparte el QR y que cada quien marque lo suyo. Todo en vivo.
+            </p>
+          </div>
+        </div>
+
+        {!isSupabaseConfigured && (
+          <p className="rounded-xl bg-amber-100 p-3 text-sm text-amber-800">
+            Falta configurar Supabase: copia <code>.env.example</code> a <code>.env</code> y llena las llaves.
+          </p>
+        )}
+
+        <div className="flex flex-col gap-3">
+          <button
+            onClick={() => cameraRef.current?.click()}
+            className="rounded-2xl bg-indigo-600 px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-indigo-600/30 active:scale-[0.98]"
+          >
+            📸 Escanear ticket
+          </button>
+          <button
+            onClick={() => galleryRef.current?.click()}
+            className="rounded-2xl border border-slate-200 bg-white px-6 py-3 font-medium text-slate-700 active:scale-[0.98]"
+          >
+            Elegir foto de la galería
+          </button>
+          <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => handleFile(e.target.files?.[0])} />
+          <input ref={galleryRef} type="file" accept="image/*" hidden onChange={(e) => handleFile(e.target.files?.[0])} />
+          {error && <p className="rounded-xl bg-red-50 p-3 text-center text-sm text-red-700">{error}</p>}
+        </div>
+
+        <form onSubmit={handleJoin} className="flex gap-2">
+          <input
+            value={joinCode}
+            onChange={(e) => setJoinCode(e.target.value)}
+            placeholder="¿Tienes un código de mesa?"
+            maxLength={6}
+            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 uppercase placeholder:normal-case focus:border-indigo-500 focus:outline-none"
+          />
+          <button className="rounded-xl bg-slate-900 px-5 font-medium text-white">Entrar</button>
+        </form>
+      </main>
+      <footer className="pb-6 text-center text-xs text-slate-400">Hecho con Claude + Supabase</footer>
+    </div>
+  )
+}

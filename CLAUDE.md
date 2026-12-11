@@ -1,4 +1,4 @@
-# Quadri
+# Cuadre
 
 PWA para dividir la cuenta en una mesa, hecha para el hackatón Claude x Supabase.
 Es una versión web mínima del flujo "dividir cuenta" de Debtio.
@@ -24,7 +24,9 @@ Fuera del MVP: login, guardar la foto, editar productos, dividir por unidades, d
 
 - `supabase/migrations/` — esquema: `bills`, `items`, `participants`, `claims`.
 - `supabase/functions/scan-ticket/` — OCR del ticket con Claude.
-- `src/lib/` — cliente de Supabase, tipos, cálculo de la división, utilidades.
+- `src/lib/` — `supabase.ts`, `types.ts`, `split.ts` (cálculo), `identity.ts` (localStorage), `utils.ts`.
+- `src/hooks/useBill.ts` — carga de la mesa + Realtime + Presence + acciones.
+- `src/components/ui.tsx` — Logo, Avatar, Spinner.
 - `src/pages/` — `Home` (escanear) y `BillPage` (la mesa en vivo).
 - `docs/SETUP_SUPABASE.md` — cómo crear el proyecto, publicar la función y obtener las llaves.
 

@@ -6,7 +6,7 @@ Tiempo estimado: 10 min. Necesitas tener el Supabase CLI con sesión iniciada (`
 
 En https://supabase.com/dashboard → **New project**:
 
-- Nombre: `quadri`
+- Nombre: `cuadre`
 - Región: la más cercana (p. ej. *East US*)
 - Contraseña de la base de datos: guárdala, la pide el paso 3
 

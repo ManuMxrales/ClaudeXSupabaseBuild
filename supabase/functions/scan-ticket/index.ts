@@ -66,7 +66,8 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
-    const { image_base64, media_type = "image/jpeg" } = await req.json();
+    const { image_base64 } = await req.json();
+    const media_type = "image/jpeg"; // el frontend siempre manda JPEG reducido
     if (!image_base64 || typeof image_base64 !== "string") {
       return json({ error: "image_base64 is required" }, 400);
     }
