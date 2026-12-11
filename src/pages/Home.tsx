@@ -13,7 +13,16 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const [joinCode, setJoinCode] = useState('')
 
-  async function handleFile(file: File | undefined) {
+  async function tryExample() {
+    try {
+      const res = await fetch('/ticket-ejemplo.jpg')
+      handleFile(await res.blob())
+    } catch {
+      setError('No se pudo cargar el ticket de ejemplo.')
+    }
+  }
+
+  async function handleFile(file: Blob | undefined) {
     if (cameraRef.current) cameraRef.current.value = ''
     if (galleryRef.current) galleryRef.current.value = ''
     if (!file) return
@@ -96,6 +105,9 @@ export default function Home() {
             className="rounded-2xl border border-slate-200 bg-white px-6 py-3 font-medium text-slate-700 active:scale-[0.98]"
           >
             Elegir foto de la galería
+          </button>
+          <button onClick={tryExample} className="text-sm font-medium text-indigo-600 underline-offset-4 hover:underline">
+            ¿Sin ticket a la mano? Prueba con uno de ejemplo
           </button>
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => handleFile(e.target.files?.[0])} />
           <input ref={galleryRef} type="file" accept="image/*" hidden onChange={(e) => handleFile(e.target.files?.[0])} />

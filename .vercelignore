@@ -1,0 +1,8 @@
+.env
+.env.*
+.secrets.local
+*.local
+node_modules
+dist
+supabase/.temp
+supabase/.branches
